@@ -57,7 +57,7 @@ spawn a subprocess, so they're safe to call in the GTK main thread.
 ---
 
 ```text
-sirius-os-sober-shaders/
+sirius-os-shader-manager/
 ├── core/ pure Python: no GUI, no subprocess
 │ ├── runtime.py detect Roblox's runtime + vkBasalt extension
 │ ├── config.py parse/validate/write vkBasalt.conf

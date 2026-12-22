@@ -19,8 +19,8 @@
 
   <launchable type="desktop-id">org.siriusos.Caelum.desktop</launchable>
 
-  <url type="homepage">https://github.com/jonathonp3/sirius-os-sober-shaders</url>
-  <url type="vcs-browser">https://github.com/jonathonp3/sirius-os-sober-shaders</url>
+  <url type="homepage">https://github.com/jonathonp3/sirius-os-shader-manager</url>
+  <url type="vcs-browser">https://github.com/jonathonp3/sirius-os-shader-manager</url>
 
   <releases>
     <release version="0.4.0" date="2026-12-22">

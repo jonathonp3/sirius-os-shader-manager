@@ -48,16 +48,16 @@ flatpak remote-add --if-not-exists flathub https://flathub.org/repo/flathub.flat
 flatpak install -y flathub org.freedesktop.Platform.VulkanLayer.vkBasalt//26.08
 
 # 3. Fetch the remote's signing key
-wget2 -q -O /tmp/sirius-os-sober-shaders.gpg \
-    https://raw.githubusercontent.com/jonathonp3/sirius-os-sober-shaders/main/sirius-os-sober-shaders.gpg
+wget2 -q -O /tmp/sirius-os-shader-manager.gpg \
+    https://raw.githubusercontent.com/jonathonp3/sirius-os-shader-manager/main/sirius-os-shader-manager.gpg
 
 # 4. Add the project's Flatpak remote
 flatpak remote-add --system --if-not-exists \
-    --gpg-import=/tmp/sirius-os-sober-shaders.gpg \
-    sirius-os-sober-shaders https://jonathonp3.github.io/sirius-os-sober-shaders/
+    --gpg-import=/tmp/sirius-os-shader-manager.gpg \
+    caelum https://jonathonp3.github.io/sirius-os-shader-manager/
 
 # 5. Install the app
-flatpak install --system sirius-os-sober-shaders org.siriusos.Caelum
+flatpak install --system caelum org.siriusos.Caelum
 ```
 
 Then run:
@@ -88,6 +88,14 @@ flatpak update --system org.siriusos.Caelum
 The project's CI publishes to the `stable` branch on each push to `main`,
 so `flatpak update` picks up new builds.
 
+The GitHub repository and Flatpak remote were renamed. Existing remotes
+should add the new `caelum` remote using step 4 above, then remove the old
+one:
+
+```bash
+flatpak remote-delete --system sirius-os-sober-shaders
+```
+
 Caelum uses a new Flatpak app ID, so it installs alongside the earlier
 Sober Shader Manager rather than replacing it. Remove the old app when
 you no longer need it:
@@ -101,8 +109,8 @@ flatpak uninstall --system org.siriusos.SoberShaderManager
 ## Building from source
 
 ```bash
-git clone https://github.com/jonathonp3/sirius-os-sober-shaders
-cd sirius-os-sober-shaders
+git clone https://github.com/jonathonp3/sirius-os-shader-manager
+cd sirius-os-shader-manager
 flatpak run org.flatpak.Builder --user --force-clean --install \
     build-dir org.siriusos.Caelum.json
 ```
@@ -113,7 +121,7 @@ Check the version (0.4.0 or newer) and, for a local build, the commit:
 
 ```bash
 flatpak info --user org.siriusos.Caelum | grep -E "Version|Commit"
-git -C ~/sirius-os-sober-shaders rev-parse HEAD
+git -C ~/sirius-os-shader-manager rev-parse HEAD
 ```
 
 Launch the user build explicitly if the desktop icon opens the system one:

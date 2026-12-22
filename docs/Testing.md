@@ -5,7 +5,7 @@ How to run the test suite, what it covers, and how the fixtures work.
 ## Quick start
 
 ```bash
-cd ~/sirius-os-sober-shaders
+cd ~/sirius-os-shader-manager
 source .venv/bin/activate
 python3 -m pytest tests/ -v
 ```
@@ -302,7 +302,7 @@ the validation steps in the commit message or a doc.
 `ModuleNotFoundError: No module named 'core'`
 
 You're running pytest from outside the repo root, or the venv doesn't have
-the repo's `sys.path`. Fix: `cd ~/sirius-os-sober-shaders` first, and
+the repo's `sys.path`. Fix: `cd ~/sirius-os-shader-manager` first, and
 activate the venv (`source .venv/bin/activate`).
 
 `FileNotFoundError: tests/fixtures/...`
