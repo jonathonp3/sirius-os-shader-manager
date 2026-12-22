@@ -2,7 +2,7 @@
 """
 scripts/import-shaders.py
 
-Import shaders from a GitHub repository or a local directory into the Sober
+Import shaders from a GitHub repository or a local directory into the Roblox
 sandbox, validating each shader *before* it is copied so only shaders whose
 dependencies actually resolve are added. Broken shaders are skipped and
 reported, keeping the GUI's shader list clean.
@@ -35,7 +35,7 @@ Usage:
   --dry-run   Validate and report without touching the sandbox.
   --force     Overwrite existing files (default: copy only newer).
   --json      Machine-readable report (for the GUI).
-  --verify    Additionally launch Sober in verify mode to catch shaders whose
+  --verify    Additionally launch Roblox in verify mode to catch shaders whose
               dependencies resolve but still fail to compile in vkBasalt.
   --verify-each
               Like --verify, but launch one shader at a time so errors that
@@ -146,7 +146,7 @@ def report(
 
 def main(argv: list[str]) -> int:
     p = argparse.ArgumentParser(
-        description="Import shaders from a repo/directory into the Sober sandbox.",
+        description="Import shaders from a repo/directory into the Roblox sandbox.",
     )
     p.add_argument("source", help="A directory or a git URL")
     p.add_argument("--dry-run", action="store_true",
@@ -156,7 +156,7 @@ def main(argv: list[str]) -> int:
     p.add_argument("--json", action="store_true",
                    help="Machine-readable report")
     p.add_argument("--verify", action="store_true",
-                   help="Launch Sober to catch shaders that still fail to compile")
+                   help="Launch Roblox to catch shaders that still fail to compile")
     p.add_argument("--verify-each", action="store_true",
                    help="Verify one shader per launch (slower, exact attribution)")
     args = p.parse_args(argv)
@@ -188,7 +188,7 @@ def main(argv: list[str]) -> int:
         do_verify = args.verify or args.verify_each
         if do_verify and imported and not args.dry_run:
             mode = "one shader at a time" if args.verify_each else "in one batch"
-            print(f"Launching Sober to verify compilation ({mode})...",
+            print(f"Launching Roblox to verify compilation ({mode})...",
                   file=sys.stderr)
             vr = verify_mod.verify_shaders(
                 [d.name for d in imported],
@@ -201,7 +201,7 @@ def main(argv: list[str]) -> int:
             for name in vr.inconclusive:
                 print(
                     f"warning: verification inconclusive for {name} "
-                    "(Sober exited before vkBasalt loaded)",
+                    "(Roblox exited before vkBasalt loaded)",
                     file=sys.stderr,
                 )
             source_by_name = {fx.stem: fx for fx in result.shaders}

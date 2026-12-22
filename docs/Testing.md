@@ -10,7 +10,7 @@ source .venv/bin/activate
 python3 -m pytest tests/ -v
 ```
 
-Expected on a clean checkout: all tests pass, no Sober install, no display,
+Expected on a clean checkout: all tests pass, no Roblox install, no display,
 no vkBasalt required.
 
 If pytest isn't installed in the venv:
@@ -25,7 +25,7 @@ The tests are organized by module, one file per source file:
 
 | Test file | Covers | Count |
 |---|---|---:|
-| `tests/test_runtime.py` | `core/runtime.py` — Sober runtime detection, vkBasalt extension branch detection, and compatibility checks | 8 |
+| `tests/test_runtime.py` | `core/runtime.py` — Roblox runtime detection, vkBasalt extension branch detection, and compatibility checks | 8 |
 | `tests/test_shader.py` | `core/shader.py` — `.fx` parsing, uniform extraction, reference normalization, and include/texture dependency resolution | 17 |
 | `tests/test_importing.py` | `core/importing.py` — asset discovery, flattened namespace, import decisions, path rewriting, and copy layout | 24 |
 | `tests/test_config.py` | `core/config.py` — `vkBasalt.conf` parsing, writing, and validation | 9 |
@@ -42,7 +42,7 @@ The count adds up to 105 tests. The exact number appears in the pytest output
 `tmp_path` — a qUINT-style flat `Shaders/` and a Barbatos-style
 `Shaders/Includes/` + `Textures/<author>/` tree — and asserts which shaders
 are imported, which are rejected, and why. It also covers the Windows-path
-rewrite and that copies land at both the flat and preserved paths. No Sober
+rewrite and that copies land at both the flat and preserved paths. No Roblox
 launch is involved. `tests/test_cli.py` also exercises the `import-shaders`
 command end to end (JSON report, dry-run, bad source), so the GUI's
 subprocess bridge has a tested target.
@@ -57,7 +57,7 @@ reflects them:
   untested at the integration level — its behavior is validated manually.
   The CLI and core modules are pure Python and testable without a display.
 
-- No Sober install. Every subprocess call (`flatpak info`, `flatpak list`, `git`, `flatpak-spawn`) 
+- No Roblox install. Every subprocess call (`flatpak info`, `flatpak list`, `git`, `flatpak-spawn`)
   is mocked via a Runner injection point.
   The tests never shell out to the real system. This means the suite runs
   on any machine, including CI containers without Flatpak.
@@ -81,7 +81,7 @@ python3 -m pytest tests/test_runtime.py -v
 Just one test:
 
 ```bash
-python3 -m pytest tests/test_runtime.py::test_detect_sober_runtime_ok -v
+python3 -m pytest tests/test_runtime.py::test_detect_roblox_runtime_ok -v
 ```
 
 Tests matching a keyword:
@@ -123,7 +123,7 @@ handful of fake .fx files:
 | Fixture | What it is |
 |---|---|
 | `gnome-51-metadata.txt` | Captured output of `flatpak info --show-metadata org.gnome.Platform//51`. |
-| `sober-metadata.txt` | Captured output of `flatpak info --show-metadata org.vinegarhq.Sober`. |
+| `roblox-metadata.txt` | Captured output of `flatpak info --show-metadata org.vinegarhq.Sober`. |
 | `flatpak-list-vkbasalt-installed.txt` | Captured output of `flatpak list --columns=application,branch` with one vkBasalt branch. |
 | `flatpak-list-vkbasalt-missing.txt` | Output of the same command, with no vkBasalt branch. |
 | `flatpak-list-vkbasalt-multiple.txt` | Output of the same command, with two vkBasalt branches (`25.08`, `26.08`). |
@@ -189,20 +189,20 @@ Runner = Callable[[list[str]], "subprocess.CompletedProcess[str]"]
 def _default_runner(args):
     return subprocess.run(args, capture_output=True, text=True, check=False)
 
-def detect_sober_runtime(runner: Runner = _default_runner) -> str | None:
-    result = _run(["flatpak", "info", "--show-metadata", SOBER_APP_ID], runner)
+def detect_roblox_runtime(runner: Runner = _default_runner) -> str | None:
+    result = _run(["flatpak", "info", "--show-metadata", ROBLOX_APP_ID], runner)
     ...
 ```
 
 Tests pass a fake runner that returns predefined outputs keyed by command:
 ```python
 
-def test_detect_sober_runtime_ok():
+def test_detect_roblox_runtime_ok():
     runner = _fixture_runner({
         ("flatpak", "info", "--show-metadata", "org.vinegarhq.Sober"):
-            (0, (FIXTURES / "sober-metadata.txt").read_text()),
+            (0, (FIXTURES / "roblox-metadata.txt").read_text()),
     })
-    assert runtime.detect_sober_runtime(runner) == "org.gnome.Platform//51"
+    assert runtime.detect_roblox_runtime(runner) == "org.gnome.Platform//51"
 ```
 The `_fixture_runner` returns a `CompletedProcess` whose `stdout` is the
 fixture text and `returncode` is 0 (or whatever the tuple specifies). If the
@@ -234,13 +234,13 @@ the function uses (`stdout.readline`, `poll`, `kill`, `stdout.close`).
   catch network errors, auth issues, or repo-URL changes.
 
 - Compile verification. `core/verify.py` (used by `--verify` /
-  `--verify-each`) launches Sober and reads vkBasalt's log, so it is
+  `--verify-each`) launches Roblox and reads vkBasalt's log, so it is
   validated manually against a real install. The unit suite covers the
   dependency decisions before the launch and the CLI cleanup after a
   mocked verdict, not the compiler itself.
 
 - Integration. There's no end-to-end test that runs apply against a
-  real Sober install. That's the manual validation flow described in
+  real Roblox install. That's the manual validation flow described in
   `docs/Applied-Shaders.md`.
 
 ---
@@ -292,7 +292,7 @@ For a new CLI subcommand in `cli/main.py`:
 triggers.
 
 For a new GUI behavior: not covered by the suite. Test manually against a
-Sober install with `flatpak run org.siriusos.SoberShaderManager`, and note
+Roblox install with `flatpak run org.siriusos.Caelum`, and note
 the validation steps in the commit message or a doc.
 
 ---
@@ -338,4 +338,3 @@ that `poll()` returns the exit code (not `None`) after that.
 
 - docs/Applied-Shaders.md — the manual validation flow for the GUI and
   config behavior, since those aren't in the suite
-

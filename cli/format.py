@@ -22,9 +22,9 @@ def _emit(text: str, stream=None) -> None:
 
 def check_human(result: runtime_mod.CompatibilityResult) -> str:
     lines: list[str] = []
-    if result.status == "no_sober":
-        lines.append("Status:       SOBER NOT INSTALLED")
-        lines.append("Sober is not installed as a Flatpak. Install it first:")
+    if result.status == "no_roblox":
+        lines.append("Status:       ROBLOX NOT INSTALLED")
+        lines.append("Roblox is not installed as a Flatpak. Install it first:")
         lines.append("  flatpak install flathub org.vinegarhq.Sober")
         return "\n".join(lines)
 
@@ -34,7 +34,7 @@ def check_human(result: runtime_mod.CompatibilityResult) -> str:
             lines.append(f"Error:        {result.error}")
         return "\n".join(lines)
 
-    lines.append(f"Sober runtime:      {result.sober_runtime or 'unknown'}")
+    lines.append(f"Roblox runtime:      {result.roblox_runtime or 'unknown'}")
     lines.append(f"vkBasalt extension: {result.installed_vkbasalt_branch or '(not installed)'}")
     lines.append(f"Expected extension: {result.expected_vkbasalt_branch or 'unknown'}")
 
@@ -59,7 +59,7 @@ def check_json(result: runtime_mod.CompatibilityResult) -> str:
     return json.dumps(
         {
             "status": result.status,
-            "sober_runtime": result.sober_runtime,
+            "roblox_runtime": result.roblox_runtime,
             "installed_vkbasalt_branch": result.installed_vkbasalt_branch,
             "expected_vkbasalt_branch": result.expected_vkbasalt_branch,
             "fix_commands": result.fix_commands,
@@ -118,7 +118,7 @@ def status_json(
             "effects": cfg.effects if cfg else None,
             "compatibility": {
                 "status": result.status,
-                "sober_runtime": result.sober_runtime,
+                "roblox_runtime": result.roblox_runtime,
                 "installed_vkbasalt_branch": result.installed_vkbasalt_branch,
                 "expected_vkbasalt_branch": result.expected_vkbasalt_branch,
                 "fix_commands": result.fix_commands,
@@ -135,7 +135,7 @@ def apply_success_human(effects: list[str]) -> str:
     return "\n".join([
         "Result: SUCCESS",
         f"Effects: {':'.join(effects)}",
-        "Sober is running with the new config.",
+        "Roblox is running with the new config.",
     ])
 
 
@@ -181,8 +181,8 @@ def launch_human(result) -> str:
         return "Verify: FAILED — vkBasalt did not load."
     # normal
     if result.success:
-        return "Sober exited cleanly."
-    return f"Sober exited with code {result.exit_code}."
+        return "Roblox exited cleanly."
+    return f"Roblox exited with code {result.exit_code}."
 
 
 def launch_json(result) -> str:

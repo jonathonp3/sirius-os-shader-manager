@@ -1,9 +1,12 @@
-# Sober Shader Manager
+# Caelum
 
 A GTK4 GUI and CLI for managing vkBasalt shader chains for
 [Sober](https://sober.vinegarhq.org/) (the Roblox Flatpak). Pick shaders,
 adjust parameters, apply with automatic rollback if the config fails to load,
 and launch Sober with the chain active.
+
+It also ships with the featured [AtmosphericBliss](#bundled-shaders)
+cinematic colour grade.
 
 ## What it does
 
@@ -32,7 +35,7 @@ If you don't have it yet, install it first:
 ```bash
 flatpak install flathub org.vinegarhq.Sober
 ```
-Then install the shader manager from the project's Flatpak remote:
+Then install Caelum from the project's Flatpak remote:
 
 ```bash
 # 1. Add Flathub (skip if already added)
@@ -54,33 +57,44 @@ flatpak remote-add --system --if-not-exists \
     sirius-os-sober-shaders https://jonathonp3.github.io/sirius-os-sober-shaders/
 
 # 5. Install the app
-flatpak install --system sirius-os-sober-shaders org.siriusos.SoberShaderManager
+flatpak install --system sirius-os-sober-shaders org.siriusos.Caelum
 ```
 
 Then run:
 
 ```bash
-flatpak run org.siriusos.SoberShaderManager
+flatpak run org.siriusos.Caelum
 ```
 
 Or use the CLI:
 
 ```bash
-flatpak run --command=sober-shader org.siriusos.SoberShaderManager check
-flatpak run --command=sober-shader org.siriusos.SoberShaderManager status
-flatpak run --command=sober-shader org.siriusos.SoberShaderManager apply my.conf --detach
+flatpak run org.siriusos.Caelum check
+flatpak run org.siriusos.Caelum status
+flatpak run org.siriusos.Caelum apply my.conf --detach
 ```
+
+The `caelum` entry point opens the GUI with no arguments and runs the CLI
+when given a subcommand.
 
 ---
 
 ## Updating
 
 ```bash
-flatpak update --system org.siriusos.SoberShaderManager
+flatpak update --system org.siriusos.Caelum
 ```
 
 The project's CI publishes to the `stable` branch on each push to `main`,
 so `flatpak update` picks up new builds.
+
+Caelum uses a new Flatpak app ID, so it installs alongside the earlier
+Sober Shader Manager rather than replacing it. Remove the old app when
+you no longer need it:
+
+```bash
+flatpak uninstall --system org.siriusos.SoberShaderManager
+```
 
 ---
 
@@ -90,30 +104,30 @@ so `flatpak update` picks up new builds.
 git clone https://github.com/jonathonp3/sirius-os-sober-shaders
 cd sirius-os-sober-shaders
 flatpak run org.flatpak.Builder --user --force-clean --install \
-    build-dir org.siriusos.SoberShaderManager.json
+    build-dir org.siriusos.Caelum.json
 ```
 
 ### Verifying the installed build
 
-Check the version (0.3.0 or newer) and, for a local build, the commit:
+Check the version (0.4.0 or newer) and, for a local build, the commit:
 
 ```bash
-flatpak info --user org.siriusos.SoberShaderManager | grep -E "Version|Commit"
+flatpak info --user org.siriusos.Caelum | grep -E "Version|Commit"
 git -C ~/sirius-os-sober-shaders rev-parse HEAD
 ```
 
 Launch the user build explicitly if the desktop icon opens the system one:
 
 ```bash
-flatpak run --user org.siriusos.SoberShaderManager
+flatpak run --user org.siriusos.Caelum
 ```
 
 The window should show **Import folder…** next to **Import shader…**.
 Selecting a folder opens a confirmation dialog with **Verify after import
-(launches Sober; slower)**. The bundled CLI should list the verify flags:
+(launches Roblox; slower)**. The bundled CLI should list the verify flags:
 
 ```bash
-flatpak run --user --command=sober-shader org.siriusos.SoberShaderManager \
+flatpak run --user org.siriusos.Caelum \
     import-shaders --help
 ```
 
@@ -169,6 +183,27 @@ Two kinds of shaders may not work in vkBasalt even though they load:
 
 ---
 
+## Bundled shaders
+
+Caelum ships these files in `/app/share/caelum/shaders/`, available before
+Fetch:
+
+- **`AtmosphericBliss.fx`** — the featured bundled cinematic grade. It uses
+  only the game's colour buffer (no depth, normals, or game lighting) and adds
+  a warm sun glow, highlight sheen, mirror-style reflections on flat areas,
+  split toning, a filmic S-curve, atmospheric haze, bloom, and vignette. Its
+  controls (exposure, sunlight, shadows, reflections, bloom, and more) appear
+  as sliders and colours in the GUI.
+- **`Deband.fx`** — upstream debanding shader.
+- **`ReShade.fxh`**, **`ReShadeUI.fxh`** — ReShade framework headers used by
+  these shaders.
+
+AtmosphericBliss is a multi-pass effect using the `AtmosphericBliss`
+technique; select it by name in Caelum or reference `AtmosphericBliss.fx` in
+a vkBasalt chain.
+
+---
+
 ## Presets
 
 The `presets/` directory ships ready-to-use shader chains:
@@ -204,7 +239,7 @@ machine where your username isn't `jonathon`, rewrite a copy first:
 
 ```bash
 sed "s|/var/home/jonathon|$HOME|g" presets/clear.conf > /tmp/clear.conf
-flatpak run --command=sober-shader org.siriusos.SoberShaderManager \
+flatpak run org.siriusos.Caelum \
     validate-config /tmp/clear.conf
 echo "exit: $?"
 ```
@@ -263,7 +298,7 @@ qUINT/                                reshade-shaders/
 
 In the app, **Import folder…** (next to **Import shader…**) runs this same
 validation and shows the imported/rejected breakdown. Its confirmation
-dialog has a **Verify after import** checkbox that also launches Sober once
+dialog has a **Verify after import** checkbox that also launches Roblox once
 per shader and drops any shader vkBasalt refuses to compile. From a
 terminal, point the script at a directory or a git URL:
 
@@ -356,7 +391,7 @@ are documented in [docs/Applied-Shaders.md](docs/Applied-Shaders.md).
 parameter-name errors without applying it:
 
 ```bash
-flatpak run --command=sober-shader org.siriusos.SoberShaderManager \
+flatpak run org.siriusos.Caelum \
     validate-config ~/.var/app/org.vinegarhq.Sober/config/vkBasalt/vkBasalt.conf
 ```
 
@@ -407,8 +442,9 @@ If you build a distributable bundle (e.g. a Flatpak) from this repository,
 do not include fetched shaders or textures in it. The app fetches them at
 runtime on the user's machine for exactly this reason.
 
-The Flatpak bundles the shipped `Deband.fx`, `ReShade.fxh`, and
-`ReShadeUI.fxh` (installed to `/app/share/sober-shader/shaders/`). Those
-three files fall under their respective upstream licenses; they are
-included so the app works offline before Fetch, not redistributed for
-their own sake.
+The Flatpak bundles the shipped `AtmosphericBliss.fx`, `Deband.fx`,
+`ReShade.fxh`, and `ReShadeUI.fxh` (installed to
+`/app/share/caelum/shaders/`). `AtmosphericBliss.fx` is part of this
+repository; the other files fall under their respective upstream licenses.
+They are included so the app works offline before Fetch, not redistributed
+for their own sake.

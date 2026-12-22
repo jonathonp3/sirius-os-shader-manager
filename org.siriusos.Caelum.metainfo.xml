@@ -1,15 +1,15 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <component type="desktop-application">
-  <id>org.siriusos.SoberShaderManager</id>
-  <name>Sober Shader Manager</name>
-  <summary>Manage and launch vkBasalt shader chains with Sober</summary>
+  <id>org.siriusos.Caelum</id>
+  <name>Caelum</name>
+  <summary>Manage and launch vkBasalt shader chains with Roblox</summary>
   <metadata_license>CC0-1.0</metadata_license>
   <project_license>LicenseRef-proprietary</project_license>
 
   <description>
     <p>
       A launcher and config manager for running vkBasalt shader packs with
-      Sober (the Roblox Flatpak) on Fedora ostree desktops.
+      the Roblox Flatpak on Fedora ostree desktops.
     </p>
     <p>
       It detects vkBasalt compatibility, manages shader configurations,
@@ -17,12 +17,18 @@
     </p>
   </description>
 
-  <launchable type="desktop-id">org.siriusos.SoberShaderManager.desktop</launchable>
+  <launchable type="desktop-id">org.siriusos.Caelum.desktop</launchable>
 
   <url type="homepage">https://github.com/jonathonp3/sirius-os-sober-shaders</url>
   <url type="vcs-browser">https://github.com/jonathonp3/sirius-os-sober-shaders</url>
 
   <releases>
+    <release version="0.4.0" date="2026-12-22">
+      <description>
+        <p>Caelum rebrand: new app ID, desktop identity, commands, and icon.
+        The vkBasalt shader-chain workflow is unchanged.</p>
+      </description>
+    </release>
     <release version="0.3.0" date="2026-11-18">
       <description>
         <p>Validated folder import: dependencies are checked before copying,

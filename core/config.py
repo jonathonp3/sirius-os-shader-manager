@@ -3,7 +3,7 @@ core/config.py
 
 Parse, validate, write, backup, and restore vkBasalt.conf files.
 
-The parser is deliberately strict about paths: vkBasalt runs inside Sober's
+The parser is deliberately strict about paths: vkBasalt runs inside Roblox's
 Flatpak sandbox, where the user's home is /var/home/<user>, not
 /home/<user>. A config that works from a host shell will fail inside the
 sandbox if it uses host paths. validate() rejects host paths with a clear
@@ -18,7 +18,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 # Sandbox home prefix on Fedora ostree. Anything under /home/ is a host path
-# and will not resolve inside Sober's Flatpak sandbox.
+# and will not resolve inside Roblox's Flatpak sandbox.
 SANDBOX_HOME_PREFIX = "/var/home/"
 HOST_HOME_PREFIX = "/home/"
 
@@ -50,7 +50,7 @@ class ConfigError(Exception):
 
 
 def _is_sandbox_path(p: str) -> bool:
-    """True if p is a path vkBasalt can see inside Sober's sandbox."""
+    """True if p is a path vkBasalt can see inside Roblox's sandbox."""
     return p.startswith(SANDBOX_HOME_PREFIX)
 
 
@@ -142,7 +142,7 @@ def validate(config: VkBasaltConfig) -> list[str]:
             if _is_host_path(path):
                 errors.append(
                     f"Shader {name!r} uses a host path ({path}). "
-                    f"Inside Sober's Flatpak sandbox, use "
+                    f"Inside Roblox's Flatpak sandbox, use "
                     f"{SANDBOX_HOME_PREFIX}<user>/... instead of "
                     f"{HOST_HOME_PREFIX}<user>/...."
                 )
@@ -150,7 +150,7 @@ def validate(config: VkBasaltConfig) -> list[str]:
                 errors.append(
                     f"Shader {name!r} path is not under "
                     f"{SANDBOX_HOME_PREFIX} ({path}). vkBasalt may not be "
-                    f"able to read it from inside Sober's sandbox."
+                    f"able to read it from inside Roblox's sandbox."
                 )
 
     # Sandbox-path enforcement for the two global paths.

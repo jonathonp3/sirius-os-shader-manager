@@ -5,7 +5,7 @@ Main window: compatibility banner, shader list with parameter sliders,
 Apply / Launch / Rollback buttons.
 
 Reads shaders via core.shader (fast, pure). Before writing a config, copies
-the selected shaders and their dependencies into Sober's sandbox directory,
+the selected shaders and their dependencies into Roblox's sandbox directory,
 because vkBasalt runs inside the Flatpak sandbox and cannot see the host's
 ~/GShade-Shaders/ tree.
 """
@@ -32,9 +32,9 @@ GHSHADE_SHADER_DIR = Path.home() / "GShade-Shaders" / "Shaders"
 GHSHADE_TEXTURE_DIR = Path.home() / "GShade-Shaders" / "Textures"
 
 # Shipped shaders, installed by the Flatpak manifest at
-# /app/share/sober-shader/shaders/. On the host this doesn't exist, so
+# /app/share/caelum/shaders/. On the host this doesn't exist, so
 # the discovery loop skips it.
-SHIPPED_SHADER_DIR = Path("/app/share/sober-shader/shaders")
+SHIPPED_SHADER_DIR = Path("/app/share/caelum/shaders")
 
 SHORTLIST = ["Deband", "Clarity2", "Bloom", "Clarity", "Curves", "Vibrance"]
 
@@ -90,7 +90,7 @@ VKBASALT_BLOCKLIST = {
     "Layer", "Layer2", "Layer3", "Layer4", "Layer5",
 }
 
-# Sandbox-visible directories inside Sober's Flatpak.
+# Sandbox-visible directories inside Roblox's Flatpak.
 SANDBOX_CONFIG_DIR = Path.home() / ".var/app/org.vinegarhq.Sober/config/vkBasalt"
 SANDBOX_SHADER_DIR = SANDBOX_CONFIG_DIR / "Shaders"
 SANDBOX_TEXTURE_DIR = SANDBOX_CONFIG_DIR / "Textures"
@@ -98,14 +98,14 @@ SANDBOX_TEXTURE_DIR = SANDBOX_CONFIG_DIR / "Textures"
 # Persistent record of shader names the user explicitly imported. Used to
 # show them in the default shader list across restarts.
 IMPORTED_STATE_FILE = (
-    Path.home() / ".var/app/org.siriusos.SoberShaderManager/config/imported.json"
+    Path.home() / ".var/app/org.siriusos.Caelum/config/imported.json"
 )
 
 class MainWindow(Adw.ApplicationWindow):
     def __init__(self, application: Adw.Application):
         super().__init__(
             application=application,
-            title="Sober Shader Manager",
+            title="Caelum",
             default_width=800,
             default_height=600,
         )
@@ -155,7 +155,7 @@ class MainWindow(Adw.ApplicationWindow):
         self._apply_btn.connect("clicked", self._on_apply)
         bottom.append(self._apply_btn)
 
-        self._launch_btn = Gtk.Button(label="Launch Sober")
+        self._launch_btn = Gtk.Button(label="Launch Roblox")
         self._launch_btn.add_css_class("suggested-action")
         self._launch_btn.connect("clicked", self._on_launch)
         bottom.append(self._launch_btn)
@@ -613,10 +613,10 @@ class MainWindow(Adw.ApplicationWindow):
             tmp_path = f.name
             config_mod.write(cfg, Path(tmp_path))
 
-        # Disable all action buttons while Apply runs. Apply launches Sober
+        # Disable all action buttons while Apply runs. Apply launches Roblox
         # in verify mode and blocks until it exits, so clicking Launch (or
         # Rollback, Fetch, Import) mid-apply would race with the running
-        # Sober instance and crash it.
+        # Roblox instance and crash it.
         self._apply_btn.set_sensitive(False)
         self._apply_btn.set_label("Applying…")
         self._launch_btn.set_sensitive(False)
@@ -655,7 +655,7 @@ class MainWindow(Adw.ApplicationWindow):
     def _on_launch(self, _btn) -> None:
         result = cli_bridge.launch(detach=True)
         if not result.ok:
-            show_error_dialog(self, "Failed to launch Sober.")
+            show_error_dialog(self, "Failed to launch Roblox.")
 
     def _on_rollback(self, _btn) -> None:
         if cli_bridge.rollback():
@@ -786,7 +786,7 @@ class MainWindow(Adw.ApplicationWindow):
 
     def _confirm_folder_import(self, folder: Path) -> None:
         verify_check = Gtk.CheckButton(
-            label="Verify after import (launches Sober; slower)"
+            label="Verify after import (launches Roblox; slower)"
         )
         dialog = Adw.MessageDialog(
             transient_for=self,

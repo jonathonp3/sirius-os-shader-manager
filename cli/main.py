@@ -1,7 +1,7 @@
 """
 cli/main.py
 
-Argument parsing and command dispatch for `sober-shader`.
+Argument parsing and command dispatch for `caelum`.
 
 The CLI is a thin wrapper around the core modules. Every command maps to
 one or two core function calls plus formatting. The only command with real
@@ -175,8 +175,8 @@ def cmd_import_shaders(args: argparse.Namespace) -> int:
         return 1
 
     verify_requested = args.verify or args.verify_each
-    if verify_requested and launch_mod._sober_running():
-        message = "Sober is running; close it before verifying"
+    if verify_requested and launch_mod._roblox_running():
+        message = "Roblox is running; close it before verifying"
         if args.json:
             print(json.dumps({"source": str(source), "error": message}))
         else:
@@ -288,7 +288,7 @@ def cmd_check(args: argparse.Namespace) -> int:
         "ok": 0,
         "mismatch": 1,
         "missing": 2,
-        "no_sober": 3,
+        "no_roblox": 3,
         "error": 4,
     }.get(result.status, 4)
 
@@ -339,10 +339,10 @@ def cmd_apply(args: argparse.Namespace) -> int:
     # 3. Write the new config.
     config_mod.write(new_cfg, active)
 
-    # 4. Test it by launching Sober in verify mode. This blocks until
-    #    Sober exits (Option B — see README for the detach limitation).
+    # 4. Test it by launching Roblox in verify mode. This blocks until
+    #    Roblox exits (Option B — see README for the detach limitation).
     if not args.quiet:
-        print("Launching Sober (verify mode)...", file=sys.stderr)
+        print("Launching Roblox (verify mode)...", file=sys.stderr)
 
     try:
         if getattr(args, "detach", False):
@@ -366,8 +366,8 @@ def cmd_apply(args: argparse.Namespace) -> int:
                 print("\n".join([
                     "Result: SUCCESS",
                     f"Effects: {':'.join(new_cfg.effects)}",
-                    "Sober is running in the background with the new config.",
-                    "Closing this terminal will not stop Sober.",
+                    "Roblox is running in the background with the new config.",
+                    "Closing this terminal will not stop Roblox.",
                 ]))
             else:
                 print(fmt.apply_success_human(new_cfg.effects))
@@ -451,9 +451,9 @@ def cmd_rollback(args: argparse.Namespace) -> int:
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
-        prog="sober-shader",
+        prog="caelum",
         description=(
-            "Manage and launch vkBasalt shader chains with Sober (Roblox Flatpak)."
+            "Manage and launch vkBasalt shader chains for Roblox."
         ),
     )
     parser.add_argument(
@@ -478,12 +478,12 @@ def build_parser() -> argparse.ArgumentParser:
     p_apply.add_argument(
         "--detach", action="store_true",
         help=(
-            "Verify the config and leave Sober running. Without this, apply "
-            "blocks until Sober exits."
+            "Verify the config and leave Roblox running. Without this, apply "
+            "blocks until Roblox exits."
         ),
     )
 
-    p_launch = sub.add_parser("launch", help="Launch Sober with the active config")
+    p_launch = sub.add_parser("launch", help="Launch Roblox with the active config")
     p_launch.add_argument(
         "--verify", action="store_true",
         help="Capture output and check that vkBasalt loaded (attached)",
@@ -539,7 +539,7 @@ def build_parser() -> argparse.ArgumentParser:
     )
     p_import.add_argument(
         "--verify", action="store_true",
-        help="Launch Sober once with all imported shaders and drop any that "
+        help="Launch Roblox once with all imported shaders and drop any that "
              "vkBasalt refuses to compile",
     )
     p_import.add_argument(

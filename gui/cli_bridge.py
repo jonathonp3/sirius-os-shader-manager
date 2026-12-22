@@ -1,7 +1,7 @@
 """
 gui/cli_bridge.py
 
-The only module that runs `sober-shader` as a subprocess. Everything else
+The only module that runs the Caelum CLI as a subprocess. Everything else
 in the GUI works with the dataclasses returned here.
 
 The CLI is invoked with --json (in the global-flags position, before the
@@ -20,7 +20,7 @@ from dataclasses import dataclass, field
 class CheckResult:
     ok: bool
     status: str
-    sober_runtime: str | None = None
+    roblox_runtime: str | None = None
     installed_branch: str | None = None
     expected_branch: str | None = None
     fix_commands: list[str] = field(default_factory=list)
@@ -100,7 +100,7 @@ def check() -> CheckResult:
     return CheckResult(
         ok=(data["status"] == "ok"),
         status=data["status"],
-        sober_runtime=data.get("sober_runtime"),
+        roblox_runtime=data.get("roblox_runtime"),
         installed_branch=data.get("installed_vkbasalt_branch"),
         expected_branch=data.get("expected_vkbasalt_branch"),
         fix_commands=data.get("fix_commands", []),
@@ -113,7 +113,7 @@ def apply_config(config_path: str, detach: bool = False) -> ApplyResult:
     if detach:
         args.append("--detach")
     # In detach mode, apply returns within ~20s (verify-then-detach timeout).
-    # In non-detach mode, it blocks until Sober exits.
+    # In non-detach mode, it blocks until Roblox exits.
     code, out, err = _run_cli(args, timeout=86400 if not detach else 60)
     if not out.strip():
         return ApplyResult(ok=False, errors=[err.strip() or "apply returned no output"])
@@ -182,7 +182,7 @@ def import_shaders(
 ) -> ImportResult:
     """Import a folder of shaders, validating every dependency first.
 
-    With `verify=True`, launch Sober once per shader after the copy and drop
+    With `verify=True`, launch Roblox once per shader after the copy and drop
     any that vkBasalt refuses to compile. Slower, but catches shaders whose
     files all resolve and still fail on an unsupported ReShade intrinsic.
     """
@@ -233,4 +233,3 @@ def import_shaders(
         copied=data.get("copied", 0),
         dry_run=data.get("dry_run", dry_run),
     )
-

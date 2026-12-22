@@ -24,20 +24,20 @@ def _fixture_runner(outputs: dict[tuple[str, ...], tuple[int, str]]):
     return runner
 
 
-def test_detect_sober_runtime_ok():
+def test_detect_roblox_runtime_ok():
     runner = _fixture_runner({
         ("flatpak", "info", "--show-metadata", "org.vinegarhq.Sober"):
-            (0, (FIXTURES / "sober-metadata.txt").read_text()),
+            (0, (FIXTURES / "roblox-metadata.txt").read_text()),
     })
-    assert runtime.detect_sober_runtime(runner) == "org.gnome.Platform//51"
+    assert runtime.detect_roblox_runtime(runner) == "org.gnome.Platform//51"
 
 
-def test_detect_sober_runtime_not_installed():
+def test_detect_roblox_runtime_not_installed():
     runner = _fixture_runner({
         ("flatpak", "info", "--show-metadata", "org.vinegarhq.Sober"):
             (1, ""),
     })
-    assert runtime.detect_sober_runtime(runner) is None
+    assert runtime.detect_roblox_runtime(runner) is None
 
 
 def test_detect_vulkanlayer_version_ok():
@@ -68,7 +68,7 @@ def test_detect_installed_vkbasalt_branches_multiple():
 def test_check_compatibility_multiple_branches_expected_present():
     runner = _fixture_runner({
         ("flatpak", "info", "--show-metadata", "org.vinegarhq.Sober"):
-            (0, (FIXTURES / "sober-metadata.txt").read_text()),
+            (0, (FIXTURES / "roblox-metadata.txt").read_text()),
         ("flatpak", "info", "--show-metadata", "org.gnome.Platform//51"):
             (0, (FIXTURES / "gnome-51-metadata.txt").read_text()),
         ("flatpak", "list", "--columns=application,branch"):
@@ -85,7 +85,7 @@ def test_check_compatibility_multiple_branches_expected_present():
 def test_check_compatibility_missing():
     runner = _fixture_runner({
         ("flatpak", "info", "--show-metadata", "org.vinegarhq.Sober"):
-            (0, (FIXTURES / "sober-metadata.txt").read_text()),
+            (0, (FIXTURES / "roblox-metadata.txt").read_text()),
         ("flatpak", "info", "--show-metadata", "org.gnome.Platform//51"):
             (0, (FIXTURES / "gnome-51-metadata.txt").read_text()),
         ("flatpak", "list", "--columns=application,branch"):
@@ -98,10 +98,10 @@ def test_check_compatibility_missing():
     ]
 
 
-def test_check_compatibility_no_sober():
+def test_check_compatibility_no_roblox():
     runner = _fixture_runner({
         ("flatpak", "info", "--show-metadata", "org.vinegarhq.Sober"):
             (1, ""),
     })
     result = runtime.check_compatibility(runner)
-    assert result.status == "no_sober"
+    assert result.status == "no_roblox"

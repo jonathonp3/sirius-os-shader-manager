@@ -1,18 +1,18 @@
 """core/verify.py
 
-Compile-verify imported shaders by launching Sober and reading vkBasalt's
+Compile-verify imported shaders by launching Roblox and reading vkBasalt's
 log.
 
 Dependency validation cannot see an unsupported ReShade intrinsic, so a
 shader can have every file it needs and still fail to compile. This is the
-only part of the import flow that runs Sober:
+only part of the import flow that runs Roblox:
 
   batch — every candidate in one config. Fast, but an error that vkBasalt
           reports at a header path cannot be attributed to a shader.
-  each  — one Sober launch per shader. Slower, but any error belongs to
+  each  — one Roblox launch per shader. Slower, but any error belongs to
           that shader.
 
-The active config is backed up and restored; Sober is killed afterwards.
+The active config is backed up and restored; Roblox is killed afterwards.
 """
 
 from __future__ import annotations
@@ -52,8 +52,8 @@ def _config_for(names: list[str], shader_dir: Path, texture_dir: Path):
     return cfg
 
 
-def _kill_sober() -> None:
-    launch_mod.kill_sober()
+def _kill_roblox() -> None:
+    launch_mod.kill_roblox()
     time.sleep(SETTLE_AFTER_KILL)
 
 
@@ -75,7 +75,7 @@ def _capture(
     except subprocess.TimeoutExpired:
         # Kill the app before draining: the sandboxed child inherits our
         # stdout pipe, so communicate() can block until it is gone.
-        _kill_sober()
+        _kill_roblox()
         try:
             out, _ = proc.communicate(timeout=10)
         except subprocess.TimeoutExpired:
@@ -95,7 +95,7 @@ def verify_shaders(
     batch_timeout: float = BATCH_TIMEOUT,
     each_timeout: float = EACH_TIMEOUT,
 ) -> VerifyResult:
-    """Launch Sober and return the shaders vkBasalt refused to compile."""
+    """Launch Roblox and return the shaders vkBasalt refused to compile."""
     backup = config_path.with_name(config_path.name + ".import-verify-bak")
     had_active = config_path.exists()
     if had_active:
@@ -118,7 +118,7 @@ def verify_shaders(
                     result.broken.append(group[0])
                 elif not loaded:
                     result.inconclusive.append(group[0])
-                _kill_sober()
+                _kill_roblox()
             else:
                 for err in errors:
                     for name in names:
@@ -130,7 +130,7 @@ def verify_shaders(
             backup.unlink(missing_ok=True)
         else:
             config_path.unlink(missing_ok=True)
-        _kill_sober()
+        _kill_roblox()
 
     seen: set[str] = set()
     result.broken = [

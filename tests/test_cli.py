@@ -15,7 +15,7 @@ FIXTURES = Path(__file__).parent / "fixtures"
 def _ok_compat():
     return runtime_mod.CompatibilityResult(
         status="ok",
-        sober_runtime="org.gnome.Platform//51",
+        roblox_runtime="org.gnome.Platform//51",
         installed_vkbasalt_branch="26.08",
         expected_vkbasalt_branch="26.08",
     )
@@ -24,7 +24,7 @@ def _ok_compat():
 def _mismatch_compat():
     return runtime_mod.CompatibilityResult(
         status="mismatch",
-        sober_runtime="org.gnome.Platform//51",
+        roblox_runtime="org.gnome.Platform//51",
         installed_vkbasalt_branch="25.08",
         expected_vkbasalt_branch="26.08",
         fix_commands=[
@@ -434,7 +434,7 @@ def test_import_shaders_verify_removes_broken(capsys, tmp_path, monkeypatch):
     sandbox = tmp_path / "sandbox"
     monkeypatch.setattr(cli_main, "SANDBOX_SHADER_DIR", sandbox / "Shaders")
     monkeypatch.setattr(cli_main, "SANDBOX_TEXTURE_DIR", sandbox / "Textures")
-    monkeypatch.setattr(cli_main.launch_mod, "_sober_running", lambda: False)
+    monkeypatch.setattr(cli_main.launch_mod, "_roblox_running", lambda: False)
     src = _make_import_source(tmp_path)
 
     from core import verify as verify_mod

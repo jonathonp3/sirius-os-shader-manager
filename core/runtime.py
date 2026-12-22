@@ -1,16 +1,16 @@
 """
 core/runtime.py
 
-Detect Sober's Flatpak runtime and the installed vkBasalt extension branch,
+Detect Roblox's Flatpak runtime and the installed vkBasalt extension branch,
 and determine whether they are compatible.
 
 Compatibility rule: the vkBasalt extension branch must match the
 `org.freedesktop.Platform.VulkanLayer` extension point version declared by
-Sober's runtime. For example, `org.gnome.Platform//51` declares
+Roblox's runtime. For example, `org.gnome.Platform//51` declares
 `VulkanLayer version = 26.08`, so the compatible vkBasalt extension is
 `org.freedesktop.Platform.VulkanLayer.vkBasalt//26.08`.
 
-This module has no GUI dependencies and is tested without Sober installed
+This module has no GUI dependencies and is tested without Roblox installed
 by mocking the `run` function below.
 """
 
@@ -22,7 +22,7 @@ import subprocess
 from dataclasses import dataclass, field
 from typing import Callable
 
-SOBER_APP_ID = "org.vinegarhq.Sober"
+ROBLOX_APP_ID = "org.vinegarhq.Sober"
 VKBASALT_EXTENSION_ID = "org.freedesktop.Platform.VulkanLayer.vkBasalt"
 VULKANLAYER_EXTENSION_ID = "org.freedesktop.Platform.VulkanLayer"
 
@@ -33,8 +33,8 @@ class DetectionError(Exception):
 
 @dataclass
 class CompatibilityResult:
-    status: str  # "ok" | "mismatch" | "missing" | "no_sober" | "error"
-    sober_runtime: str | None = None          # e.g. "org.gnome.Platform//51"
+    status: str  # "ok" | "mismatch" | "missing" | "no_roblox" | "error"
+    roblox_runtime: str | None = None          # e.g. "org.gnome.Platform//51"
     installed_vkbasalt_branch: str | None = None  # e.g. "26.08"
     expected_vkbasalt_branch: str | None = None   # e.g. "26.08"
     fix_commands: list[str] = field(default_factory=list)
@@ -65,29 +65,29 @@ def _flatpak_cmd() -> list[str]:
     """
     Return the base command for invoking flatpak.
 
-    Inside the Flatpak sandbox (SOBER_SHADER_HOST_FLATPAK=1), flatpak isn't
+    Inside the Flatpak sandbox (CAELUM_HOST_FLATPAK=1), flatpak isn't
     on PATH; it has to be reached via `flatpak-spawn --host`. On the host
     (dev, CLI, tests), the direct `flatpak` command is used.
     """
-    if os.environ.get("SOBER_SHADER_HOST_FLATPAK"):
+    if os.environ.get("CAELUM_HOST_FLATPAK"):
         return ["flatpak-spawn", "--host", "flatpak"]
     return ["flatpak"]
 
 
-def detect_sober_runtime(runner: Runner = _default_runner) -> str | None:
+def detect_roblox_runtime(runner: Runner = _default_runner) -> str | None:
     """
-    Return Sober's runtime reference, e.g. "org.gnome.Platform//51".
-    Return None if Sober is not installed.
+    Return Roblox's runtime reference, e.g. "org.gnome.Platform//51".
+    Return None if Roblox is not installed.
 
     Uses `flatpak info --show-metadata`, which prints the [Application]
     section with `runtime=`.
     """
     result = _run(
-        [*_flatpak_cmd(), "info", "--show-metadata", SOBER_APP_ID],
+        [*_flatpak_cmd(), "info", "--show-metadata", ROBLOX_APP_ID],
         runner,
     )
     if result.returncode != 0:
-        # Non-zero means Sober isn't installed (or flatpak failed).
+        # Non-zero means Roblox isn't installed (or flatpak failed).
         return None
 
     # The [Application] section looks like:
@@ -192,19 +192,19 @@ def check_compatibility(
     Run all three detections and return a CompatibilityResult.
     """
     try:
-        sober_runtime = detect_sober_runtime(runner)
+        roblox_runtime = detect_roblox_runtime(runner)
     except DetectionError as e:
         return CompatibilityResult(status="error", error=str(e))
 
-    if sober_runtime is None:
-        return CompatibilityResult(status="no_sober")
+    if roblox_runtime is None:
+        return CompatibilityResult(status="no_roblox")
 
     try:
-        expected_branch = detect_vulkanlayer_version(sober_runtime, runner)
+        expected_branch = detect_vulkanlayer_version(roblox_runtime, runner)
     except DetectionError as e:
         return CompatibilityResult(
             status="error",
-            sober_runtime=sober_runtime,
+            roblox_runtime=roblox_runtime,
             error=str(e),
         )
 
@@ -213,7 +213,7 @@ def check_compatibility(
     except DetectionError as e:
         return CompatibilityResult(
             status="error",
-            sober_runtime=sober_runtime,
+            roblox_runtime=roblox_runtime,
             expected_vkbasalt_branch=expected_branch,
             error=str(e),
         )
@@ -222,15 +222,15 @@ def check_compatibility(
         # Runtime doesn't declare a VulkanLayer extension point.
         return CompatibilityResult(
             status="error",
-            sober_runtime=sober_runtime,
+            roblox_runtime=roblox_runtime,
             installed_vkbasalt_branch=(
                 installed_branches[0] if installed_branches else None
             ),
             error=(
-                f"Runtime {sober_runtime} does not declare a "
+                f"Runtime {roblox_runtime} does not declare a "
                 f"{VULKANLAYER_EXTENSION_ID} extension point. "
                 f"This usually means the runtime is incomplete or out of "
-                f"date. Try: flatpak repair, or reinstall {sober_runtime}."
+                f"date. Try: flatpak repair, or reinstall {roblox_runtime}."
             ),
         )
 
@@ -239,7 +239,7 @@ def check_compatibility(
     if expected_branch in installed_branches:
         return CompatibilityResult(
             status="ok",
-            sober_runtime=sober_runtime,
+            roblox_runtime=roblox_runtime,
             installed_vkbasalt_branch=expected_branch,
             expected_vkbasalt_branch=expected_branch,
         )
@@ -247,7 +247,7 @@ def check_compatibility(
     if not installed_branches:
         return CompatibilityResult(
             status="missing",
-            sober_runtime=sober_runtime,
+            roblox_runtime=roblox_runtime,
             expected_vkbasalt_branch=expected_branch,
             fix_commands=[
                 f"flatpak install flathub {VKBASALT_EXTENSION_ID}//{expected_branch}"
@@ -265,7 +265,7 @@ def check_compatibility(
 
     return CompatibilityResult(
         status="mismatch",
-        sober_runtime=sober_runtime,
+        roblox_runtime=roblox_runtime,
         installed_vkbasalt_branch=first_installed,
         expected_vkbasalt_branch=expected_branch,
         fix_commands=fix,

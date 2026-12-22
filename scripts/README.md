@@ -3,7 +3,7 @@
 Helper tools for setting up and recovering the shader and texture set.
 
 These are not part of the Flatpak. They run on the host, because they need
-access to `~/GShade-Shaders-backup/`, `~/reshade-shaders/`, and the Sober
+access to `~/GShade-Shaders-backup/`, `~/reshade-shaders/`, and the Roblox
 sandbox — none of which the app's sandbox can see directly.
 
 ## The problem these solve
@@ -20,7 +20,7 @@ from other sources.
 ## `seed-shaders.sh`
 
 Copy the full shader/texture set from a local backup into
-`~/GShade-Shaders/` and the Sober sandbox, then write a tar snapshot.
+`~/GShade-Shaders/` and the Roblox sandbox, then write a tar snapshot.
 
 ```bash
 ./seed-shaders.sh                          # default backup: ~/GShade-Shaders-backup
@@ -55,7 +55,7 @@ Idempotent. Running it twice copies nothing the second time (unless
 **import-shaders.py**
 
 Import shaders (and their headers/textures) from a local directory or a git
-URL into the Sober sandbox. Every shader is validated before anything is
+URL into the Roblox sandbox. Every shader is validated before anything is
 copied, so the sandbox only receives shaders whose dependencies resolve.
 
 ```bash
@@ -97,9 +97,9 @@ Options:
 - `--dry-run` — validate and report without touching the sandbox.
 - `--force` — overwrite even when the sandbox copy looks up to date.
 - `--json` — machine-readable report for the GUI.
-- `--verify` — launch Sober once with all candidates and read vkBasalt's
+- `--verify` — launch Roblox once with all candidates and read vkBasalt's
   log; shaders that fail to compile are removed and reported.
-- `--verify-each` — launch Sober once per shader. Slower, but attributes
+- `--verify-each` — launch Roblox once per shader. Slower, but attributes
   errors that vkBasalt reports at a header path.
 
 `--verify-each` is the reliable compile gate. Without a verify flag, a
@@ -130,21 +130,21 @@ The scripts assume a `~/GShade-Shaders-backup/` directory exists. For a
 multi-user setup, put the backup somewhere all users can read:
 
 ```bash
-sudo mkdir -p /var/lib/sober-shader-backup
-sudo cp -r ~/GShade-Shaders-backup/. /var/lib/sober-shader-backup/
-sudo cp ~/GShade-Shaders-full-*.tar.gz /var/lib/sober-shader-backup/
-sudo chmod -R a+rX /var/lib/sober-shader-backup
+sudo mkdir -p /var/lib/caelum-shader-backup
+sudo cp -r ~/GShade-Shaders-backup/. /var/lib/caelum-shader-backup/
+sudo cp ~/GShade-Shaders-full-*.tar.gz /var/lib/caelum-shader-backup/
+sudo chmod -R a+rX /var/lib/caelum-shader-backup
 
 Then each user runs:
 
 ```bash
-./seed-shaders.sh --backup /var/lib/sober-shader-backup
+./seed-shaders.sh --backup /var/lib/caelum-shader-backup
 ```
 
 Or, if the shared backup dir is gone but the tarball survived:
 
 ```bash
-./restore-shaders.sh /var/lib/sober-shader-backup/GShade-Shaders-full-YYYYMMDD.tar.gz
+./restore-shaders.sh /var/lib/caelum-shader-backup/GShade-Shaders-full-YYYYMMDD.tar.gz
 ```
 
 To make the scripts available system-wide:

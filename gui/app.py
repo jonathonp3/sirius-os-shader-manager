@@ -7,10 +7,10 @@ from gi.repository import Adw, Gio
 from gui.window import MainWindow
 
 
-class SoberShaderApp(Adw.Application):
+class CaelumApp(Adw.Application):
     def __init__(self):
         super().__init__(
-            application_id="org.siriusos.SoberShaderManager",
+            application_id="org.siriusos.Caelum",
             flags=Gio.ApplicationFlags.DEFAULT_FLAGS,
         )
 
@@ -21,6 +21,6 @@ class SoberShaderApp(Adw.Application):
 
 if __name__ == "__main__":
     try:
-        SoberShaderApp().run(None)
+        CaelumApp().run(None)
     except KeyboardInterrupt:
         pass

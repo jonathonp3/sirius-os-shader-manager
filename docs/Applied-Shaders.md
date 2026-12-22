@@ -7,7 +7,7 @@ than by effect alias.
 ## The user-facing contract
 
 - **Apply** writes the current selection to `vkBasalt.conf`, backs up the
-  previous config, launches Sober, and verifies vkBasalt loaded the
+  previous config, launches Roblox, and verifies vkBasalt loaded the
   config without errors.
 - **Close and reopen the GUI** shows the shaders that are currently in
   the active config, checked, regardless of whether they're in
@@ -180,7 +180,7 @@ Aliases must satisfy two constraints:
 ## What "applied" means for vkBasalt
 
 The GUI can persist the selection, but the shaders only render if vkBasalt
-loads them. After Apply, check the Sober log:
+loads them. After Apply, check the Roblox log:
 
 ```bash
 grep -iE "vkbasalt (info|err)" \
@@ -213,11 +213,11 @@ If reopen shows fewer shaders checked than the config has:
 1. Is the shader in by_name?
 ```bash
 
-    flatpak run --command=sh org.siriusos.SoberShaderManager -c "PYTHONPATH=/app/lib/sober-shader python3 - <<'PY'
+    flatpak run --command=sh org.siriusos.Caelum -c "PYTHONPATH=/app/lib/caelum python3 - <<'PY'
     from pathlib import Path
     from core import shader
     for label, d in {
-        'shipped': Path('/app/share/sober-shader/shaders'),
+        'shipped': Path('/app/share/caelum/shaders'),
         'gshade': Path.home() / 'GShade-Shaders' / 'Shaders',
         'sandbox': Path.home() / '.var/app/org.vinegarhq.Sober/config/vkBasalt/Shaders',
     }.items():
@@ -233,7 +233,7 @@ Does parse populate cfg.shader_paths for the alias?
 
 ```bash
 
-    flatpak run --command=sh org.siriusos.SoberShaderManager -c "PYTHONPATH=/app/lib/sober-shader python3 - <<'PY'
+    flatpak run --command=sh org.siriusos.Caelum -c "PYTHONPATH=/app/lib/caelum python3 - <<'PY'
     from pathlib import Path
     from core import config
     cfg = config.parse(Path.home() / '.var/app/org.vinegarhq.Sober/config/vkBasalt/vkBasalt.conf')
@@ -261,7 +261,7 @@ Does parse populate cfg.shader_paths for the alias?
 - `core/config.py` — `parse` (populates `shader_paths`),
    `write` (emits the config), `validate` (rejects duplicate keys)
 
-- `cli/main.py` — `apply` command (writes config, launches Sober,
+- `cli/main.py` — `apply` command (writes config, launches Roblox,
   verifies, rolls back on failure)
 
 ## History

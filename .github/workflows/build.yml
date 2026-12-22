@@ -1,4 +1,4 @@
-name: Build and Release Sober Shader Manager
+name: Build and Release Caelum
 on:
   push:
     branches: [main]
@@ -38,25 +38,25 @@ jobs:
             --repo=deploy-repo \
             --gpg-sign=0A2552FEEB8D3E64C992C978129C066A187950B9 \
             --default-branch=stable \
-            --force-clean build-dir org.siriusos.SoberShaderManager.json || exit 1
+            --force-clean build-dir org.siriusos.Caelum.json || exit 1
 
           # 4. Sign the repository metadata
           flatpak build-update-repo --gpg-sign=0A2552FEEB8D3E64C992C978129C066A187950B9 deploy-repo
 
           # 5. Create the bundle
-          flatpak build-bundle deploy-repo sober-shader-manager-stable.flatpak org.siriusos.SoberShaderManager stable
+          flatpak build-bundle deploy-repo caelum-stable.flatpak org.siriusos.Caelum stable
 
           # 6. Permissions for the release/pages steps
           ls -R deploy-repo
           chmod -R 777 /workspace/deploy-repo
-          chmod 666 /workspace/sober-shader-manager-stable.flatpak
+          chmod 666 /workspace/caelum-stable.flatpak
 
     - name: Release
       uses: softprops/action-gh-release@v2
       with:
         tag_name: latest-build
-        name: "Sober Shader Manager - Latest"
-        files: sober-shader-manager-stable.flatpak
+        name: "Caelum - Latest"
+        files: caelum-stable.flatpak
       env:
         GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 

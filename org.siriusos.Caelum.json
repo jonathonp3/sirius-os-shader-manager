@@ -1,0 +1,59 @@
+{
+  "app-id": "org.siriusos.Caelum",
+  "runtime": "org.gnome.Platform",
+  "runtime-version": "51",
+  "sdk": "org.gnome.Sdk",
+  "command": "caelum",
+  "finish-args": [
+    "--share=network",
+    "--share=ipc",
+    "--socket=wayland",
+    "--socket=fallback-x11",
+    "--device=dri",
+    "--talk-name=org.freedesktop.Flatpak",
+    "--env=CAELUM_HOST_FLATPAK=1",
+    "--filesystem=~/.var/app/org.vinegarhq.Sober/config/vkBasalt:create",
+    "--filesystem=~/GShade-Shaders:ro"
+  ],
+  "modules": [
+    {
+      "name": "caelum",
+      "buildsystem": "simple",
+      "build-commands": [
+        "mkdir -p /app/lib/caelum",
+        "cp -r core cli gui /app/lib/caelum/",
+        "mkdir -p /app/share/caelum/shaders",
+        "cp -r shaders/. /app/share/caelum/shaders/",
+        "install -Dm755 caelum-wrapper.sh /app/bin/caelum",
+        "install -Dm644 org.siriusos.Caelum.desktop /app/share/applications/org.siriusos.Caelum.desktop",
+        "install -Dm644 org.siriusos.Caelum.svg /app/share/icons/hicolor/scalable/apps/org.siriusos.Caelum.svg",
+        "install -Dm644 org.siriusos.Caelum.png /app/share/icons/hicolor/256x256/apps/org.siriusos.Caelum.png",
+        "install -Dm644 org.siriusos.Caelum.metainfo.xml /app/share/metainfo/org.siriusos.Caelum.metainfo.xml"
+      ],
+      "sources": [
+        {"type": "file", "path": "caelum-wrapper.sh"},
+        {"type": "file", "path": "org.siriusos.Caelum.desktop"},
+        {"type": "file", "path": "org.siriusos.Caelum.svg"},
+        {"type": "file", "path": "org.siriusos.Caelum.png"},
+        {"type": "file", "path": "org.siriusos.Caelum.metainfo.xml"},
+        {
+          "type": "dir",
+          "path": ".",
+          "skip": [
+            ".venv",
+            ".git",
+            ".pytest_cache",
+            "tests",
+            "docs",
+            "scripts",
+            "flatpak-probe",
+            "build-dir",
+            "deploy-repo",
+            "__pycache__",
+            "*.pyc"
+          ]
+        }
+      ]
+    }
+  ]
+}

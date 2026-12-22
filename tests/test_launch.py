@@ -16,7 +16,7 @@ def _fixture_runner(stdout: str, stderr: str = "", code: int = 0):
 
 
 def _never_running():
-    """Test double for launch(running_checker=...) that asserts Sober isn't running."""
+    """Test double for launch(running_checker=...) that asserts Roblox isn't running."""
     return False
 
 
@@ -124,8 +124,8 @@ def test_launch_missing_flatpak_raises():
         launch.launch(runner=runner, running_checker=_never_running)
 
 
-def test_launch_refuses_when_sober_running():
-    """Launch guard: raises LaunchError if Sober is already running."""
+def test_launch_refuses_when_roblox_running():
+    """Launch guard: raises LaunchError if Roblox is already running."""
     with pytest.raises(launch.LaunchError):
         launch.launch(
             runner=_fixture_runner("", code=0),

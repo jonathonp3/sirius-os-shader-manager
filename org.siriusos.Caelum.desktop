@@ -1,0 +1,10 @@
+[Desktop Entry]
+Name=Caelum
+Comment=Manage and launch vkBasalt shader chains with Roblox
+Exec=caelum
+Icon=org.siriusos.Caelum
+Terminal=false
+Type=Application
+Categories=Game;Settings;
+Keywords=Roblox;vkBasalt;shader;ReShade;
+StartupNotify=true

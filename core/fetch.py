@@ -66,11 +66,11 @@ def _git_cmd() -> list[str]:
     """
     Return the base command for invoking git.
 
-    Inside the Flatpak sandbox (SOBER_SHADER_HOST_FLATPAK=1), git isn't on
+    Inside the Flatpak sandbox (CAELUM_HOST_FLATPAK=1), git isn't on
     PATH; it has to be reached via `flatpak-spawn --host`. On the host
     (dev, CLI, tests), the direct `git` command is used.
     """
-    if os.environ.get("SOBER_SHADER_HOST_FLATPAK"):
+    if os.environ.get("CAELUM_HOST_FLATPAK"):
         return ["flatpak-spawn", "--host", "git"]
     return ["git"]
 

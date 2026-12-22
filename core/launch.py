@@ -1,9 +1,9 @@
 """
 core/launch.py
 
-Launch Sober with vkBasalt enabled, in one of three modes:
+Launch Roblox with vkBasalt enabled, in one of three modes:
 
-  normal   — flatpak run, inherit stdio, return Sober's exit code.
+  normal   — flatpak run, inherit stdio, return Roblox's exit code.
   detached — flatpak run, start_new_session=True, return immediately.
   verify   — flatpak run with VKBASALT_LOG_LEVEL=info, capture output,
              parse for the vkBasalt config block and any `vkBasalt err:`
@@ -22,7 +22,7 @@ import subprocess
 from dataclasses import dataclass, field
 from typing import Callable
 
-SOBER_APP_ID = "org.vinegarhq.Sober"
+ROBLOX_APP_ID = "org.vinegarhq.Sober"
 
 
 @dataclass
@@ -37,7 +37,7 @@ class LaunchResult:
 
 
 class LaunchError(Exception):
-    """Raised when launching Sober fails in a way the caller must handle."""
+    """Raised when launching Roblox fails in a way the caller must handle."""
 
 
 # A runner for normal and verify modes: takes argv, returns CompletedProcess.
@@ -47,8 +47,8 @@ Runner = Callable[[list[str]], "subprocess.CompletedProcess[str]"]
 # .poll(). Tests use a small fake; production uses subprocess.Popen.
 DetachedRunner = Callable[[list[str]], "object"]
 
-# A checker that returns True if Sober is currently running. Tests pass a
-# lambda so the result is deterministic; production uses _sober_running.
+# A checker that returns True if Roblox is currently running. Tests pass a
+# lambda so the result is deterministic; production uses _roblox_running.
 RunningChecker = Callable[[], bool]
 
 
@@ -78,20 +78,20 @@ def _flatpak_cmd() -> list[str]:
     """
     Return the base command for invoking flatpak.
 
-    Inside the Flatpak sandbox (SOBER_SHADER_HOST_FLATPAK=1), flatpak isn't
+    Inside the Flatpak sandbox (CAELUM_HOST_FLATPAK=1), flatpak isn't
     on PATH; it has to be reached via `flatpak-spawn --host`. On the host
     (dev, CLI, tests), the direct `flatpak` command is used.
     """
-    if os.environ.get("SOBER_SHADER_HOST_FLATPAK"):
+    if os.environ.get("CAELUM_HOST_FLATPAK"):
         return ["flatpak-spawn", "--host", "flatpak"]
     return ["flatpak"]
 
 
-def _sober_running() -> bool:
+def _roblox_running() -> bool:
     """
-    Return True if Sober is currently running (best-effort).
+    Return True if Roblox is currently running (best-effort).
 
-    Sober doesn't support multiple instances; launching a second one while
+    Roblox doesn't support multiple instances; launching a second one while
     the first is running crashes. If `flatpak ps` fails (timeout, flatpak
     missing), returns False and the launch proceeds rather than blocking.
     """
@@ -100,27 +100,27 @@ def _sober_running() -> bool:
         result = subprocess.run(cmd, capture_output=True, text=True, timeout=5)
     except (subprocess.SubprocessError, FileNotFoundError):
         return False
-    return SOBER_APP_ID in result.stdout
+    return ROBLOX_APP_ID in result.stdout
 
 
 def _default_running_checker() -> bool:
-    return _sober_running()
+    return _roblox_running()
 
 
-def kill_sober() -> None:
-    """Ask Flatpak to stop Sober. Best-effort; safe when it is not running."""
+def kill_roblox() -> None:
+    """Ask Flatpak to stop Roblox. Best-effort; safe when it is not running."""
     subprocess.run(
-        [*_flatpak_cmd(), "kill", SOBER_APP_ID],
+        [*_flatpak_cmd(), "kill", ROBLOX_APP_ID],
         capture_output=True, check=False,
     )
 
 
 def _build_argv(verify: bool) -> list[str]:
-    """Build the flatpak argv for launching Sober with vkBasalt."""
+    """Build the flatpak argv for launching Roblox with vkBasalt."""
     env_flags = ["--env=ENABLE_VKBASALT=1"]
     if verify:
         env_flags.append("--env=VKBASALT_LOG_LEVEL=info")
-    return [*_flatpak_cmd(), "run", *env_flags, SOBER_APP_ID]
+    return [*_flatpak_cmd(), "run", *env_flags, ROBLOX_APP_ID]
 
 
 def _parse_vkbasalt_log(text: str) -> tuple[bool, list[str]]:
@@ -156,9 +156,9 @@ def launch(
     """
     ...
     Three modes are mutually exclusive:
-      normal            — block until Sober exits, return its exit code.
+      normal            — block until Roblox exits, return its exit code.
       detached          — spawn and return immediately.
-      verify            — block until Sober exits, parse vkBasalt's output.
+      verify            — block until Roblox exits, parse vkBasalt's output.
       verify_then_detach — spawn, capture until vkBasalt reports, then
                           leave the process running and return.
 
@@ -166,7 +166,7 @@ def launch(
     """
     if running_checker():
         raise LaunchError(
-            "Sober is already running. Close it before launching a new instance."
+            "Roblox is already running. Close it before launching a new instance."
         )
     if verify_then_detach:
         return _launch_verify_then_detach(_default_popen_runner)
@@ -202,7 +202,7 @@ def _launch_detached(detached_runner: DetachedRunner, settle_seconds: float) -> 
         raise LaunchError(f"`{args[0]}` not found in PATH") from e
 
     # Give the process a moment to fail if it's going to fail immediately
-    # (e.g., Sober not installed, flatpak misconfigured).
+    # (e.g., Roblox not installed, flatpak misconfigured).
     time.sleep(settle_seconds)
     exit_code = proc.poll()
     if exit_code is not None and exit_code != 0:
@@ -246,16 +246,16 @@ def _launch_verify_then_detach(
     timeout: float = 20.0,
 ) -> LaunchResult:
     """
-    Launch Sober, capture output until vkBasalt reports its config (or an
+    Launch Roblox, capture output until vkBasalt reports its config (or an
     error), then release the process so it keeps running.
 
     The process is left in a running state; this function returns as soon
     as the vkBasalt config block is seen (success) or an error/crash is
-    detected. Unlike _launch_verify, it does not wait for Sober to exit.
+    detected. Unlike _launch_verify, it does not wait for Roblox to exit.
 
     If the timeout elapses with no signal, the process is killed and the
     result is a timeout failure — better than leaving a half-launched
-    Sober for the user to find.
+    Roblox for the user to find.
 
     The caller is responsible for the returned LaunchResult; the process
     is not managed after this function returns.
@@ -304,7 +304,7 @@ def _launch_verify_then_detach(
         # Either timeout or process exited without a signal.
         if exit_code is None:
             # Timeout. Kill the process so we don't leave an unmanaged
-            # Sober running with no window.
+            # Roblox running with no window.
             try:
                 proc.kill()
             except ProcessLookupError:
@@ -328,7 +328,7 @@ def _launch_verify_then_detach(
     if errors:
         # vkBasalt reported an error. The process is probably crashing;
         # kill it so the caller's rollback runs cleanly and the user
-        # doesn't see a half-broken Sober.
+        # doesn't see a half-broken Roblox.
         try:
             proc.kill()
         except ProcessLookupError:

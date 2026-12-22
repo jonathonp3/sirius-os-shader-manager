@@ -36,7 +36,7 @@ layer below it**.
 - **Core has no GUI or subprocess imports.** `runtime`, `config`, `launch`,
   `fetch`, `shader` are pure functions and dataclasses; `importing` reads a
   source tree and writes only into the sandbox directories it is given.
-  Everything is testable without a display, without Sober installed, without
+  Everything is testable without a display, without Roblox installed, without
   network. Subprocess calls are wrapped in injectable `Runner` functions, so
   tests pass a fake and never shell out.
 - **The CLI is a thin wrapper.** Every command is a parse + one or two
@@ -59,12 +59,12 @@ spawn a subprocess, so they're safe to call in the GTK main thread.
 ```text
 sirius-os-sober-shaders/
 ├── core/ pure Python: no GUI, no subprocess
-│ ├── runtime.py detect Sober's runtime + vkBasalt extension
+│ ├── runtime.py detect Roblox's runtime + vkBasalt extension
 │ ├── config.py parse/validate/write vkBasalt.conf
-│ ├── launch.py launch Sober (normal, detached, verify, verify-then-detach)
+│ ├── launch.py launch Roblox (normal, detached, verify, verify-then-detach)
 │ ├── fetch.py git clone/pull GShade and ReShade repos
 │ ├── importing.py import decisions, path rewrite, copy
-│ ├── verify.py launch Sober to compile-verify imports
+│ ├── verify.py launch Roblox to compile-verify imports
 │ └── shader.py parse .fx files, check include/texture deps
 ├── cli/ argparse wrappers around core
 │ ├── main.py subcommand dispatch, one function per command
@@ -90,9 +90,8 @@ sirius-os-sober-shaders/
 │ ├── seed-shaders.sh
 │ ├── import-shaders.py
 │ └── README.md
-├── org.siriusos.SoberShaderManager.json Flatpak manifest
-├── sober-shader-wrapper.sh CLI wrapper inside the Flatpak
-├── sober-shader-manager-wrapper.sh GUI wrapper
+├── org.siriusos.Caelum.json Flatpak manifest
+├── caelum-wrapper.sh GUI/CLI entry point inside the Flatpak
 └── README.md
 ```
 
@@ -103,16 +102,16 @@ sirius-os-sober-shaders/
 
 Each module has a `Runner` type and a `_default_runner` so tests can inject
 a fake. This is the pattern that makes the suite run without a display or
-Sober install.
+Roblox install.
 
 ### `core/runtime.py` — compatibility detection
 
 Answers one question: **is the installed vkBasalt extension compatible
-with Sober's runtime?**
+with Roblox's runtime?**
 
 Three functions, each shelling out to `flatpak`:
 
-- `detect_sober_runtime()` — reads `flatpak info --show-metadata
+- `detect_roblox_runtime()` — reads `flatpak info --show-metadata
   org.vinegarhq.Sober`, parses `runtime=org.gnome.Platform/x86_64/51` →
   `"org.gnome.Platform//51"`
 - `detect_vulkanlayer_version(runtime_ref)` — reads the runtime's
@@ -122,7 +121,7 @@ Three functions, each shelling out to `flatpak`:
   --columns=application,branch` → `["25.08", "26.08"]` (multiple can coexist)
 
 `check_compatibility()` combines them into a `CompatibilityResult` with a
-`status` of `ok`, `mismatch`, `missing`, `no_sober`, or `error`. On
+`status` of `ok`, `mismatch`, `missing`, `no_roblox`, or `error`. On
 mismatch/missing it includes `fix_commands` — the exact `flatpak install` /
 `flatpak uninstall` commands the user needs.
 
@@ -153,24 +152,24 @@ colon-separated list. The module has five functions:
 The `VkBasaltConfig` dataclass is the interchange format between `parse`,
 `validate`, `write`, and the GUI's `_collect_config`.
 
-### `core/launch.py` — launching Sober
+### `core/launch.py` — launching Roblox
 
 Four launch modes, chosen by keyword:
 
 | Mode | Function | What it does |
 |---|---|---|
-| `normal` | `_launch_normal` | `flatpak run`, block until Sober exits, return exit code |
+| `normal` | `_launch_normal` | `flatpak run`, block until Roblox exits, return exit code |
 | `detached` | `_launch_detached` | `flatpak run` with `start_new_session=True`, return PID immediately |
 | `verify` | `_launch_verify` | `flatpak run` with `VKBASALT_LOG_LEVEL=info`, block until exit, parse the log |
 | `verify-then-detach` | `_launch_verify_then_detach` | `flatpak run`, read stdout line-by-line, return as soon as vkBasalt reports its config (or errors), leave the process running |
 
-The `launch()` function checks `running_checker()` first — if Sober is
+The `launch()` function checks `running_checker()` first — if Roblox is
 already running, it raises `LaunchError` rather than launching a second
 instance (which crashes).
 
 `_build_argv(verify)` constructs the argv with `--env=ENABLE_VKBASALT=1`
 and, in verify mode, `--env=VKBASALT_LOG_LEVEL=info`. Inside the Flatpak
-(`SOBER_SHADER_HOST_FLATPAK=1`), the command prefix is `flatpak-spawn
+(`CAELUM_HOST_FLATPAK=1`), the command prefix is `flatpak-spawn
 --host flatpak` instead of `flatpak`.
 
 `_parse_vkbasalt_log(text)` returns `(loaded, errors)`:
@@ -179,7 +178,7 @@ and, in verify mode, `--env=VKBASALT_LOG_LEVEL=info`. Inside the Flatpak
 
 The four modes differ mainly in when they return and what they parse. The
 `verify-then-detach` mode is what the GUI's Apply uses: it returns as
-soon as vkBasalt reports the config, so the GUI unblocks while Sober keeps
+soon as vkBasalt reports the config, so the GUI unblocks while Roblox keeps
 running.
 
 ### `core/fetch.py` — cloning upstream repos
@@ -232,8 +231,8 @@ It has no subprocess calls; the only writes go to the `shader_dir` /
 ### `core/verify.py` — compile verification
 
 `verify_shaders(names, shader_dir=..., texture_dir=..., config_path=...,
-each=False)` writes a throwaway config, launches Sober in verify mode, reads
-vkBasalt's `err:` lines, kills Sober, and restores the active config.
+each=False)` writes a throwaway config, launches Roblox in verify mode, reads
+vkBasalt's `err:` lines, kills Roblox, and restores the active config.
 
 - Batch mode (`each=False`) puts every candidate in one config and
   attributes errors by matching the shader name in the error line.
@@ -276,14 +275,14 @@ JSON. `cli/__main__.py` is the `python -m cli` entry point.
 
 | Command | Purpose | Exit codes |
 |---|---|---|
-| `check` | Report whether Sober's runtime and the vkBasalt extension are compatible, with fix commands if not | 0 ok, 1 mismatch, 2 missing, 3 no Sober, 4 error |
+| `check` | Report whether Roblox's runtime and the vkBasalt extension are compatible, with fix commands if not | 0 ok, 1 mismatch, 2 missing, 3 no Roblox, 4 error |
 | `status` | Show the active config's effects, compatibility status, and whether a last-known-good backup exists | 0 |
-| `apply FILE` | Validate `FILE`, back up the current config, write the new one, launch Sober in verify mode, restore the backup on failure. `--detach` uses verify-then-detach so the CLI returns once vkBasalt reports, leaving Sober running | 0 success, 5 invalid config, 6 vkBasalt errors, 7 launch error |
-| `launch` | Launch Sober with the active config. Default is detached; `--verify` blocks and parses the log; `--no-detach` blocks without parsing | 0, 5 (no/invalid config), 7 (launch error), 9 (verify failed) |
+| `apply FILE` | Validate `FILE`, back up the current config, write the new one, launch Roblox in verify mode, restore the backup on failure. `--detach` uses verify-then-detach so the CLI returns once vkBasalt reports, leaving Roblox running | 0 success, 5 invalid config, 6 vkBasalt errors, 7 launch error |
+| `launch` | Launch Roblox with the active config. Default is detached; `--verify` blocks and parses the log; `--no-detach` blocks without parsing | 0, 5 (no/invalid config), 7 (launch error), 9 (verify failed) |
 | `rollback` | Copy `last-known-good.conf` over `vkBasalt.conf` | 0, 10 (no backup) |
 | `list-shaders [--shader-dir DIR]` | Parse every `.fx` in `DIR` (default `~/GShade-Shaders/Shaders`), print uniforms, flag missing deps | 0 |
 | `fetch-shaders [--dest DIR] [--update]` | Clone or pull GShade and ReShade repos | 0, 11 (FetchError), 12 (fetch failed) |
-| `import-shaders DIR [--dry-run] [--force] [--verify \| --verify-each]` | Validate a folder's shaders against the sandbox and copy only the ones whose dependencies resolve; the verify flags also launch Sober and drop shaders it refuses to compile | 0, 1 (bad source / no `.fx` / Sober running) |
+| `import-shaders DIR [--dry-run] [--force] [--verify \| --verify-each]` | Validate a folder's shaders against the sandbox and copy only the ones whose dependencies resolve; the verify flags also launch Roblox and drop shaders it refuses to compile | 0, 1 (bad source / no `.fx` / Roblox running) |
 | `validate-config FILE [--shader-dir DIR]` | Structural check + parameter-name check against the referenced shaders | 0 valid, 5 parse error, 13 validation errors |
 
 Global flags: `--config PATH` (override the active config path),
@@ -292,7 +291,7 @@ Global flags: `--config PATH` (override the active config path),
 The `--json` flag is what `gui/cli_bridge.py` uses. Every command that the
 GUI invokes outputs a JSON object with a stable schema:
 
-- `check` → `{status, sober_runtime, installed_vkbasalt_branch,
+- `check` → `{status, roblox_runtime, installed_vkbasalt_branch,
   expected_vkbasalt_branch, fix_commands, error}`
 - `apply` → `{result: "success"|"failed", effects, errors, restored}`
 - `launch` → `{mode, success, exit_code, pid, vkbasalt_loaded, vkbasalt_errors}`
@@ -306,7 +305,7 @@ GUI invokes outputs a JSON object with a stable schema:
 
 ### `gui/app.py`
 
-`Adw.Application` subclass with `application_id=org.siriusos.SoberShaderManager`.
+`Adw.Application` subclass with `application_id=org.siriusos.Caelum`.
 `do_activate` creates the `MainWindow` (or reuses the active one) and
 presents it.
 
@@ -349,7 +348,7 @@ The main window, ~800 lines. The pieces:
   active config's value if present, else the shader default.
 - **`_sync_shader_to_sandbox`** / **`_sync_textures`** — copy the selected
   shader and its includes/textures into the sandbox before writing the
-  config. Necessary because vkBasalt runs inside Sober's Flatpak and can't
+  config. Necessary because vkBasalt runs inside Roblox's Flatpak and can't
   see the host's `~/GShade-Shaders/`.
 - **`_collect_config`** — builds a `VkBasaltConfig` from `_selected` +
   `_sliders` + `_cas_enabled`. Uses `_alias()` for effect keys. Clears
@@ -392,17 +391,17 @@ accepted in that position.
 `Adw.MessageDialog` with the message and an OK button. Used everywhere the
 GUI needs to report an error.
 
-## The Flatpak wrappers
+## The Flatpak wrapper
 
-`sober-shader-wrapper.sh` and `sober-shader-manager-wrapper.sh` are the
-entry points inside the Flatpak. They set `SOBER_SHADER_HOST_FLATPAK=1`
-(which flips `_flatpak_cmd()` and `_git_cmd()` to use `flatpak-spawn
---host`), then `exec python3 -m cli` or `exec python3 -m gui.app`.
+`caelum-wrapper.sh` is the entry point inside the Flatpak. It sets
+`CAELUM_HOST_FLATPAK=1` (which flips `_flatpak_cmd()` and `_git_cmd()`
+to use `flatpak-spawn --host`), runs the GUI with no arguments, and
+runs `python3 -m cli` when given a subcommand.
 
-The manifest (`org.siriusos.SoberShaderManager.json`) copies `core/`,
-`cli/`, `gui/` to `/app/lib/sober-shader/`, the shipped `shaders/` to
-`/app/share/sober-shader/shaders/`, and installs the two wrappers to
-`/app/bin/`.
+The manifest (`org.siriusos.Caelum.json`) copies `core/`,
+`cli/`, `gui/` to `/app/lib/caelum/`, the shipped `shaders/` to
+`/app/share/caelum/shaders/`, and installs the wrapper to
+`/app/bin/caelum`.
 
 ## Data flow for the main use case (Apply)
 
@@ -425,7 +424,7 @@ The manifest (`org.siriusos.SoberShaderManager.json`) copies `core/`,
      - reads stdout until `vkBasalt info: config file:` appears
      - if a `vkBasalt err:` line appears first, kills the process and
        returns failure (triggers the restore path)
-     - if the config block appears, returns success and leaves Sober
+     - if the config block appears, returns success and leaves Roblox
        running
    - On success: return 0, print JSON with `result: "success"`.
    - On failure: `config_mod.restore(backup, active)`, return 6/7, print
@@ -441,21 +440,21 @@ CLI subprocess completes independently and still rolls back on failure.
 
 See `docs/Testing.md` for the suite structure. In short: every module with
 a subprocess call has an injectable `Runner`, and tests pass fake runners
-backed by fixture files. The suite runs without a display, without Sober,
+backed by fixture files. The suite runs without a display, without Roblox,
 without network.
 
 ## Where to look for X
 
 | If you want to change... | Look at... |
 |---|---|
-| How Sober's runtime is detected | `core/runtime.py` |
+| How Roblox's runtime is detected | `core/runtime.py` |
 | The config file format | `core/config.py` (`parse` / `write`) |
-| How Apply launches Sober and checks the result | `core/launch.py` (`_launch_verify`, `_launch_verify_then_detach`) |
+| How Apply launches Roblox and checks the result | `core/launch.py` (`_launch_verify`, `_launch_verify_then_detach`) |
 | What shaders are offered in the GUI | `gui/window.py` (`SHORTLIST`, `_discover_all_shaders`, `VKBASALT_BLOCKLIST`) |
 | The effect alias for a shader | `gui/window.py` (`SHADER_ALIASES`, `_alias`) |
 | Why a shader is grayed out | `core/shader.py` (`check_dependencies`), `gui/window.py` (`_add_row`) |
 | How Fetch copies into the sandbox | `gui/window.py` (`_fetch_done`) |
 | The CLI's JSON output | `cli/format.py` |
-| The Flatpak's permissions and filesystems | `org.siriusos.SoberShaderManager.json` |
+| The Flatpak's permissions and filesystems | `org.siriusos.Caelum.json` |
 | The test fixtures | `tests/fixtures/` |
 | How to recover the full shader set | `scripts/seed-shaders.sh`, `docs/Backups` in README |

@@ -5,7 +5,7 @@
 # Mortalitas/GShade-Shaders repo has shrunk and no longer ships ~80% of
 # the shaders and ~95% of the textures the app used to rely on. This
 # script copies the full set from a local backup into the user's
-# ~/GShade-Shaders/ and into the Sober Flatpak's config directories, so
+# ~/GShade-Shaders/ and into the Roblox Flatpak's config directories, so
 # vkBasalt can see them without the GUI needing to Fetch from a repo that
 # doesn't have them anymore.
 #
