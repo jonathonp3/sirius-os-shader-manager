@@ -23,6 +23,13 @@
   <url type="vcs-browser">https://github.com/jonathonp3/sirius-os-shader-manager</url>
 
   <releases>
+    <release version="0.4.1" date="2026-12-27">
+      <description>
+        <p>Polish the GNOME interface: add a native title and subtitle, move
+        secondary chain actions into a header menu, and reduce the bottom bar
+        to Apply and Launch Roblox.</p>
+      </description>
+    </release>
     <release version="0.4.0" date="2026-12-22">
       <description>
         <p>Caelum rebrand: new app ID, desktop identity, commands, and icon.

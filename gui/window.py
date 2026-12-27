@@ -132,19 +132,52 @@ class MainWindow(Adw.ApplicationWindow):
     def _build_ui(self) -> None:
         toolbar = Adw.ToolbarView()
         header = Adw.HeaderBar()
+        header.set_title_widget(
+            Adw.WindowTitle(title="Caelum", subtitle="vkBasalt shader chains")
+        )
         toolbar.add_top_bar(header)
 
         self._banner = Adw.Banner(title="", revealed=False)
         toolbar.add_top_bar(self._banner)
 
-        # Bottom bar: action buttons pinned to the bottom of the window
-        bottom = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=6)
-        bottom.set_margin_top(6); bottom.set_margin_bottom(6)
-        bottom.set_margin_start(12); bottom.set_margin_end(12)
+        # Main menu: secondary shader and chain actions.
+        menu_popover = Gtk.Popover()
+        menu_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2)
+        menu_box.set_margin_top(6); menu_box.set_margin_bottom(6)
+        menu_box.set_margin_start(6); menu_box.set_margin_end(6)
 
         self._rollback_btn = Gtk.Button(label="Rollback")
         self._rollback_btn.connect("clicked", self._on_rollback)
-        bottom.append(self._rollback_btn)
+        self._fetch_btn = Gtk.Button(label="Fetch shaders")
+        self._fetch_btn.connect("clicked", self._on_fetch_shaders)
+        self._import_btn = Gtk.Button(label="Import shader…")
+        self._import_btn.connect("clicked", self._on_import_shader)
+        self._import_folder_btn = Gtk.Button(label="Import folder…")
+        self._import_folder_btn.connect("clicked", self._on_import_folder)
+        for button in (
+            self._rollback_btn,
+            self._fetch_btn,
+            self._import_btn,
+            self._import_folder_btn,
+        ):
+            button.add_css_class("flat")
+            button.set_halign(Gtk.Align.FILL)
+
+        menu_box.append(self._rollback_btn)
+        menu_box.append(Gtk.Separator())
+        menu_box.append(self._fetch_btn)
+        menu_box.append(self._import_btn)
+        menu_box.append(self._import_folder_btn)
+        menu_popover.set_child(menu_box)
+        menu_button = Gtk.MenuButton(icon_name="open-menu-symbolic")
+        menu_button.set_tooltip_text("Main menu")
+        menu_button.set_popover(menu_popover)
+        header.pack_end(menu_button)
+
+        # Bottom bar: the primary chain actions.
+        bottom = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=6)
+        bottom.set_margin_top(6); bottom.set_margin_bottom(6)
+        bottom.set_margin_start(12); bottom.set_margin_end(12)
 
         spacer = Gtk.Box()
         spacer.set_hexpand(True)
@@ -159,18 +192,6 @@ class MainWindow(Adw.ApplicationWindow):
         self._launch_btn.add_css_class("suggested-action")
         self._launch_btn.connect("clicked", self._on_launch)
         bottom.append(self._launch_btn)
-
-        self._fetch_btn = Gtk.Button(label="Fetch shaders")
-        self._fetch_btn.connect("clicked", self._on_fetch_shaders)
-        bottom.append(self._fetch_btn)
-
-        self._import_btn = Gtk.Button(label="Import shader…")
-        self._import_btn.connect("clicked", self._on_import_shader)
-        bottom.append(self._import_btn)
-
-        self._import_folder_btn = Gtk.Button(label="Import folder…")
-        self._import_folder_btn.connect("clicked", self._on_import_folder)
-        bottom.append(self._import_folder_btn)
 
         toolbar.add_bottom_bar(bottom)
 
