@@ -8,6 +8,10 @@ and launch Sober with the chain active.
 It also ships with the featured [AtmosphericBliss](#bundled-shaders)
 cinematic colour grade.
 
+## Screenshot
+
+![Caelum main window](screenshots/caelum.png)
+
 ## What it does
 
 - **Check** — verifies Sober's runtime and the vkBasalt extension are
